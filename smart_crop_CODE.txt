@@ -1,0 +1,153 @@
+
+#include <Servo.h>
+
+// Pin declarations
+int rainSensor = 11;
+int soilSensor = 10;
+int fireSensor = 7;
+
+int servoPin = 9;
+int relayPin = 13;
+
+int trigPin = 5;
+int echoPin = 6;
+int buzzerPin = 8;
+
+// Servo object
+Servo Servo1;
+
+// Ultrasonic distance
+long duration;
+int distance;
+
+void setup() {
+
+  pinMode(rainSensor, INPUT);
+  pinMode(soilSensor, INPUT);
+  pinMode(fireSensor, INPUT);
+
+  pinMode(relayPin, OUTPUT);
+
+  pinMode(trigPin, OUTPUT);
+  pinMode(echoPin, INPUT);
+
+  pinMode(buzzerPin, OUTPUT);
+
+  Servo1.attach(servoPin);
+
+  Serial.begin(9600);
+
+  digitalWrite(relayPin, LOW);
+  digitalWrite(buzzerPin, LOW);
+
+  Serial.println("Smart Crop Safety System Started");
+
+}
+
+void loop() {
+
+  // Read sensor values
+  int rain = digitalRead(rainSensor);
+  int soil = digitalRead(soilSensor);
+  int fire = digitalRead(fireSensor);
+
+  // Rain sensor operation
+  if (rain == LOW) {
+
+    Serial.println("Rain is detected");
+
+    Servo1.write(180);
+
+  }
+  else {
+
+    Serial.println("Rain is not detected");
+
+    Servo1.write(0);
+
+  }
+
+  // Fire sensor operation
+  if (fire == LOW) {
+
+    Serial.println("Fire is detected!");
+
+  }
+  else {
+
+    Serial.println("No fire detected");
+
+  }
+
+  // Soil moisture operation
+  if (soil == LOW) {
+
+    Serial.println("Soil is wet");
+
+  }
+  else {
+
+    Serial.println("Soil is dry");
+
+  }
+
+  // Relay and water pump operation
+  if (fire == LOW || soil == HIGH) {
+
+    Serial.println("Relay ON - Water pump ON");
+
+    digitalWrite(relayPin, HIGH);
+
+  }
+  else {
+
+    Serial.println("Relay OFF - Water pump OFF");
+
+    digitalWrite(relayPin, LOW);
+
+  }
+
+  // Ultrasonic sensor operation
+  digitalWrite(trigPin, LOW);
+  delayMicroseconds(2);
+
+  digitalWrite(trigPin, HIGH);
+  delayMicroseconds(10);
+  digitalWrite(trigPin, LOW);
+
+  duration = pulseIn(echoPin, HIGH, 30000);
+
+  if (duration == 0) {
+
+    distance = -1;
+
+  }
+  else {
+
+    distance = duration * 0.034 / 2;
+
+  }
+
+  // Object detection
+  if (distance > 0 && distance <= 40) {
+
+    Serial.println("Object detected nearby!");
+
+    Serial.print("Distance: ");
+    Serial.print(distance);
+    Serial.println(" cm");
+
+    digitalWrite(buzzerPin, HIGH);
+
+  }
+  else {
+
+    Serial.println("No object detected nearby");
+
+    digitalWrite(buzzerPin, LOW);
+
+  }
+
+  delay(500);
+
+}
